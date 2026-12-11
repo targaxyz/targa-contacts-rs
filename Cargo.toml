@@ -1,6 +1,6 @@
 [package]
 name = "targa-contacts"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.71"
 description = "Find attempts to move a conversation off a platform: phone numbers written as digits, words or spaced out, spelled-out emails, messenger handles and invitations, in five languages."
