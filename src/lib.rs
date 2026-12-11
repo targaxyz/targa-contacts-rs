@@ -4,7 +4,7 @@
 //! somewhere else". This crate reads a message and returns every phone
 //! number, email address and messenger handle or invitation in it, including
 //! the ones written to get past a filter: digits as words, digits spaced out,
-//! "anna at gmail dot com", "add me on whatsapp", `wa.me` links.
+//! "sampleuser at gmail dot com", "add me on whatsapp", `wa.me` links.
 //!
 //! It works on plain strings and assumes no platform. Every result is a
 //! [`Finding`] with a label, the contact in its plain form, where it sits in
@@ -13,7 +13,7 @@
 //! ```
 //! use targa_contacts::{find, Confidence};
 //!
-//! let found = find("call me on nine one two 555 0100 or anna (at) gmail (dot) com");
+//! let found = find("call me on nine one two 555 0100 or sampleuser (at) gmail (dot) com");
 //!
 //! assert_eq!(found[0].label, "phone");
 //! assert_eq!(found[0].value, "9125550100");
@@ -21,7 +21,7 @@
 //! assert!(found[0].has_reason("mixed_digits_and_words"));
 //!
 //! assert_eq!(found[1].label, "email");
-//! assert_eq!(found[1].value, "anna@gmail.com");
+//! assert_eq!(found[1].value, "sampleuser@gmail.com");
 //!
 //! // Honest numbers are left alone.
 //! assert!(find("order 4471902288317 ships on 2026-12-11 for $1,299.00").is_empty());
@@ -112,7 +112,7 @@ pub struct AllowList {
 ///     min_confidence: Confidence::Medium,
 ///     ..Options::default()
 /// };
-/// let found = find_with("anna@example.org or +1 912 555 0100", &options);
+/// let found = find_with("sampleuser@example.org or +1 912 555 0100", &options);
 /// assert_eq!(found.len(), 1);
 /// assert_eq!(found[0].value, "+19125550100");
 /// ```

@@ -437,7 +437,7 @@ impl<'s, 'a> Reader<'s, 'a> {
         if !tokens[at].is('@') || !scan.glued(at + 1) {
             return None;
         }
-        // "anna@gmail.com" is an email, not a handle.
+        // "sampleuser@gmail.com" is an email, not a handle.
         if at > 0 && scan.glued(at) && matches!(tokens[at - 1].kind, Kind::Word | Kind::Digits) {
             return None;
         }

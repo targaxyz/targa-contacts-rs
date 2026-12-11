@@ -9,7 +9,7 @@ Find attempts to move a conversation off your platform: phone numbers, emails an
 
 Most romance, investment and job scams start the same way: "let's talk
 somewhere else". The contact is rarely written plainly. It comes as "nine 1
-two 555 0100", "anna at gmail dot com", "add me on whatsapp", "v信 abc123".
+two 555 0100", "sampleuser at gmail dot com", "add me on whatsapp", "v信 abc123".
 This crate reads a message and returns every contact in it with a label, the
 contact in plain form, where it sits, how sure it is and why.
 
@@ -32,7 +32,7 @@ on the `serde` feature.
 ```rust
 use targa_contacts::{find, Confidence};
 
-let text = "call me on nine one two 555 0100 or anna (at) gmail (dot) com";
+let text = "call me on nine one two 555 0100 or sampleuser (at) gmail (dot) com";
 let found = find(text);
 
 assert_eq!(found[0].label, "phone");
@@ -42,7 +42,7 @@ assert!(found[0].has_reason("mixed_digits_and_words"));
 assert_eq!(found[0].span.unwrap().slice(text), Some("nine one two 555 0100"));
 
 assert_eq!(found[1].label, "email");
-assert_eq!(found[1].value, "anna@gmail.com");
+assert_eq!(found[1].value, "sampleuser@gmail.com");
 
 // An app name and its handle are one finding, labelled with the app.
 let found = find("加我微信 abc_123");
@@ -73,7 +73,7 @@ with `Kind`, `Confidence`, `Span` and `Reason`. Every finding has
 | `label` | What is found |
 |---|---|
 | `phone` | A phone number in digits ("+1 (912) 555-0100", "912.555.0100"), in words ("nine one two five five five oh one hundred", "double five", "triple 0"), mixed ("nine 1 two 555 0100") or separated digit by digit ("5 5 5 - 0 1 0 0"). Digits of any script (fullwidth, Arabic-Indic and every other Unicode decimal digit), keycap emoji and circled digits. Number words in English, Spanish, Portuguese, Russian and Chinese (一二三, 零 〇, 幺). |
-| `email` | An email, plain or disguised: "anna at gmail dot com", "anna(at)gmail(dot)com", "anna [at] gmail [dot] com", "anna @ gmail . com", "a n n a @ gmail . com", arroba / punto / ponto, собака / точка, 艾特 / 点. |
+| `email` | An email, plain or disguised: "sampleuser at gmail dot com", "sampleuser(at)gmail(dot)com", "sampleuser [at] gmail [dot] com", "sampleuser @ gmail . com", "s a m p l e @ gmail . com", arroba / punto / ponto, собака / точка, 艾特 / 点. |
 | `whatsapp` `telegram` `signal` `wechat` `line` `instagram` `snapchat` `kik` | The app named with a handle or number ("my tg is @name", "wa: +1 912 555 0100", "微信 abc123", "912 555 0100 is my whatsapp"), an invitation ("add me on whatsapp", "加我微信", "напиши в вацап"), or the app's own link (`wa.me/…`, `t.me/…`, `signal.me/#p/…`, `line.me/ti/p/…`, `instagram.com/…`, `snapchat.com/add/…`, `kik.me/…`, `tg://resolve?domain=…`). Names include the slang and short forms people use: wa, tg, ig, insta, snap, sc, wx, vx, v信, 威信, тг, телега, ватсап, zap, wasap. |
 | `handle` | An @handle with no app named. |
 
@@ -225,7 +225,7 @@ in step with the length of the text: `tests/pathological.rs` runs 100 kB and
   their scope. This crate has no numbering plans and does not validate; the
   two fit together: find here, validate there.
 - [`linkify`](https://crates.io/crates/linkify) finds URLs and plainly
-  written email addresses in text. It does not read "anna at gmail dot com".
+  written email addresses in text. It does not read "sampleuser at gmail dot com".
 - This crate finds contacts as people write them when they do not want a
   filter to see them, names the messenger, and says how sure it is. No speed
   comparison was made.

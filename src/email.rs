@@ -1,5 +1,5 @@
-//! Email addresses, plain and written to dodge filters: "anna at gmail dot
-//! com", "anna(at)gmail(dot)com", "anna @ gmail . com".
+//! Email addresses, plain and written to dodge filters: "sampleuser at gmail dot
+//! com", "sampleuser(at)gmail(dot)com", "sampleuser @ gmail . com".
 //!
 //! The scanner looks for something that can stand for "@", then reads a few
 //! tokens to the left for the name and a few to the right for the domain.

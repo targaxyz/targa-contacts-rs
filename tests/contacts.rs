@@ -39,7 +39,7 @@ fn phones_in_digits() {
         ("07700 900123", "07700900123", Confidence::Medium),
         ("+7 912 555-01-07", "+79125550107", Confidence::High),
         ("8 (912) 555-01-07", "89125550107", Confidence::High),
-        ("138 0013 8000", "13800138000", Confidence::Medium),
+        ("154 0015 4000", "15400154000", Confidence::Medium),
         ("06 12 34 56 18", "0612345618", Confidence::Medium),
         ("9125550100", "9125550100", Confidence::Low),
         ("call me 9125550100", "9125550100", Confidence::Medium),
@@ -95,35 +95,35 @@ fn phones_in_words_and_tricks() {
         ("9 1 2 5 5 5 0 1 0 0", "9125550100", "spaced_digits"),
         ("9-1-2-5-5-5-0-1-0-0", "9125550100", "spaced_digits"),
         ("9.1.2.5.5.5.0.1.0.0", "9125550100", "spaced_digits"),
-        ("1️⃣3️⃣8️⃣0️⃣0️⃣1️⃣3️⃣8️⃣0️⃣0️⃣0️⃣", "13800138000", "emoji_digits"),
-        ("①③⑧⓪⓪①③⑧⓪⓪⓪", "13800138000", "emoji_digits"),
+        ("1️⃣5️⃣4️⃣0️⃣0️⃣1️⃣5️⃣4️⃣0️⃣0️⃣0️⃣", "15400154000", "emoji_digits"),
+        ("①⑤④⓪⓪①⑤④⓪⓪⓪", "15400154000", "emoji_digits"),
         (
-            "seis cero cero, cinco cinco cinco, cero dos tres",
-            "600555023",
+            "siete cinco cero, cinco cinco cinco, cero dos tres",
+            "750555023",
             "digits_as_words",
         ),
         (
-            "más treinta y cuatro 600 555 018",
-            "+34600555018",
+            "más treinta y cuatro 750 555 018",
+            "+34750555018",
             "mixed_digits_and_words",
         ),
         (
-            "um um nove oito sete meia cinco zero um zero quatro",
-            "11987650104",
+            "dois zero nove oito sete meia cinco zero um zero quatro",
+            "20987650104",
             "digits_as_words",
         ),
         (
-            "восемь девятьсот двенадцать 555 ноль один двенадцать",
-            "89125550112",
+            "восемь девятьсот семьдесят 555 ноль один двенадцать",
+            "89705550112",
             "mixed_digits_and_words",
         ),
         (
-            "плюс семь девять один два пять пять пять ноль один один три",
-            "+79125550113",
+            "плюс семь девять семь ноль пять пять пять ноль один один три",
+            "+79705550113",
             "digits_as_words",
         ),
-        ("幺三八零零一三八零零零", "13800138000", "digits_as_words"),
-        ("一三八 0013 八零一一", "13800138011", "mixed_digits_and_words"),
+        ("幺五四零零一五四零零零", "15400154000", "digits_as_words"),
+        ("一五四 0015 四零一一", "15400154011", "mixed_digits_and_words"),
     ] {
         let finding = one(text);
         assert_eq!(
@@ -144,8 +144,8 @@ fn phones_in_words_and_tricks() {
 
 #[test]
 fn digits_of_other_scripts() {
-    let fullwidth = one("电话：１３８００１３８０００");
-    assert_eq!(fullwidth.value, "13800138000");
+    let fullwidth = one("电话：１５４００１５４０００");
+    assert_eq!(fullwidth.value, "15400154000");
     assert!(fullwidth.has_reason("unicode_digits"));
     let arabic = one("call ٩١٢٥٥٥٠١٢٩ please");
     assert_eq!(arabic.value, "9125550129");
@@ -155,34 +155,62 @@ fn digits_of_other_scripts() {
 #[test]
 fn emails() {
     for (text, value, code) in [
-        ("anna@gmail.com", "anna@gmail.com", "plain_email"),
+        ("sampleuser@gmail.com", "sampleuser@gmail.com", "plain_email"),
         (
             "Anna.Smith+x@Mail.Example.co.uk.",
             "anna.smith+x@mail.example.co.uk",
             "plain_email",
         ),
-        ("anna at gmail dot com", "anna@gmail.com", "spelled_out_email"),
-        ("anna(at)gmail(dot)com", "anna@gmail.com", "spelled_out_email"),
-        ("anna [at] gmail [dot] com", "anna@gmail.com", "spelled_out_email"),
-        ("anna {at} gmail {dot} com", "anna@gmail.com", "spelled_out_email"),
-        ("anna @ gmail . com", "anna@gmail.com", "spaced_email"),
-        ("anna AT gmail DOT com", "anna@gmail.com", "spelled_out_email"),
-        ("anna@gmail dot com", "anna@gmail.com", "spelled_out_email"),
-        ("anna at gmail.com", "anna@gmail.com", "spelled_out_email"),
+        (
+            "sampleuser at gmail dot com",
+            "sampleuser@gmail.com",
+            "spelled_out_email",
+        ),
+        (
+            "sampleuser(at)gmail(dot)com",
+            "sampleuser@gmail.com",
+            "spelled_out_email",
+        ),
+        (
+            "sampleuser [at] gmail [dot] com",
+            "sampleuser@gmail.com",
+            "spelled_out_email",
+        ),
+        (
+            "sampleuser {at} gmail {dot} com",
+            "sampleuser@gmail.com",
+            "spelled_out_email",
+        ),
+        ("sampleuser @ gmail . com", "sampleuser@gmail.com", "spaced_email"),
+        (
+            "sampleuser AT gmail DOT com",
+            "sampleuser@gmail.com",
+            "spelled_out_email",
+        ),
+        ("sampleuser@gmail dot com", "sampleuser@gmail.com", "spelled_out_email"),
+        ("sampleuser at gmail.com", "sampleuser@gmail.com", "spelled_out_email"),
         (
             "tom dot baker at yahoo dot com",
             "tom.baker@yahoo.com",
             "spelled_out_email",
         ),
-        ("anna arroba hotmail punto com", "anna@hotmail.com", "spelled_out_email"),
         (
-            "anna arroba gmail ponto com ponto br",
-            "anna@gmail.com.br",
+            "sampleuser arroba hotmail punto com",
+            "sampleuser@hotmail.com",
             "spelled_out_email",
         ),
-        ("anna собака mail точка ru", "anna@mail.ru", "spelled_out_email"),
-        ("anna艾特qq点com", "anna@qq.com", "spelled_out_email"),
-        ("h a n n a h @ g m a i l . c o m", "hannah@gmail.com", "spaced_letters"),
+        (
+            "sampleuser arroba gmail ponto com ponto br",
+            "sampleuser@gmail.com.br",
+            "spelled_out_email",
+        ),
+        (
+            "sampleuser собака mail точка ru",
+            "sampleuser@mail.ru",
+            "spelled_out_email",
+        ),
+        ("sampleuser艾特qq点com", "sampleuser@qq.com", "spelled_out_email"),
+        ("s a m p l e @ g m a i l . c o m", "sample@gmail.com", "spaced_letters"),
     ] {
         let finding = one(text);
         assert_eq!(
@@ -220,8 +248,8 @@ fn messengers() {
         ("line id: mint.tea", "line mint.tea", Confidence::High),
         ("mi insta es @caro.dibuja", "instagram caro.dibuja", Confidence::High),
         (
-            "me chama no zap 11 98765-0126",
-            "whatsapp 11987650126",
+            "me chama no zap 20 98765-0126",
+            "whatsapp 20987650126",
             Confidence::High,
         ),
         ("напиши в вацап, пожалуйста", "whatsapp ", Confidence::Medium),
@@ -276,8 +304,8 @@ fn one_finding_for_app_and_number() {
         ["telegram anna_k", "whatsapp 9125550100"]
     );
     assert_eq!(
-        found("email liv.hart@gmail.com or snap livvy_h"),
-        ["email liv.hart@gmail.com", "snapchat livvy_h"]
+        found("email test.seller@gmail.com or snap livvy_h"),
+        ["email test.seller@gmail.com", "snapchat livvy_h"]
     );
     // "line" here is a phone line.
     assert_eq!(found("hit my line 912 555 0133"), ["phone 9125550133"]);
@@ -369,18 +397,18 @@ fn spans_are_byte_ranges_into_the_original() {
     for (text, slices) in [
         ("日本語 call +1 (912) 555-0100 ありがとう", vec!["+1 (912) 555-0100"]),
         (
-            "ñandú: anna (at) gmail (dot) com, grüße",
-            vec!["anna (at) gmail (dot) com"],
+            "ñandú: sampleuser (at) gmail (dot) com, grüße",
+            vec!["sampleuser (at) gmail (dot) com"],
         ),
         ("😀😀 加我微信 abc_123 吧 😀", vec!["加我微信 abc_123"]),
         ("号码是1️⃣3️⃣8️⃣0️⃣0️⃣1️⃣3️⃣8️⃣0️⃣1️⃣0️⃣。", vec!["1️⃣3️⃣8️⃣0️⃣0️⃣1️⃣3️⃣8️⃣0️⃣1️⃣0️⃣"]),
         (
-            "привет, тг @roma_it или почта roma.it@yandex.ru!",
-            vec!["тг @roma_it", "roma.it@yandex.ru"],
+            "привет, тг @roma_it или почта demo.it@yandex.ru!",
+            vec!["тг @roma_it", "demo.it@yandex.ru"],
         ),
-        ("é wa.me/5511987650121 é", vec!["wa.me/5511987650121"]),
+        ("é wa.me/5520987650121 é", vec!["wa.me/5520987650121"]),
         ("“nine one two 555 0100” — ok", vec!["nine one two 555 0100"]),
-        ("电话：１３８００１３８０００。", vec!["１３８００１３８０００"]),
+        ("电话：１５４００１５４０００。", vec!["１５４００１５４０００"]),
     ] {
         let got: Vec<&str> = find(text)
             .iter()
@@ -392,7 +420,8 @@ fn spans_are_byte_ranges_into_the_original() {
 
 #[test]
 fn sorted_and_never_overlapping() {
-    let text = "wa: +1 912 555 0100, tg @anna_k, anna@gmail.com, 9 1 2 5 5 5 0 1 0 1, t.me/anna_k @other 912-555-0102";
+    let text =
+        "wa: +1 912 555 0100, tg @anna_k, sampleuser@gmail.com, 9 1 2 5 5 5 0 1 0 1, t.me/anna_k @other 912-555-0102";
     let all = find(text);
     assert_eq!(all.len(), 7);
     for pair in all.windows(2) {
@@ -403,7 +432,7 @@ fn sorted_and_never_overlapping() {
 
 #[test]
 fn families_can_be_turned_off() {
-    let text = "wa: +1 912 555 0100, anna@gmail.com, find me @anna_k, 912-555-0102";
+    let text = "wa: +1 912 555 0100, sampleuser@gmail.com, find me @anna_k, 912-555-0102";
     let only =
         |options: Options| -> Vec<String> { find_with(text, &options).iter().map(|f| f.label.clone()).collect() };
     let none = Options {
@@ -528,8 +557,11 @@ fn invisible_characters_do_not_hide_or_leak() {
     assert_eq!(handle.value, "anna_k");
     assert_eq!(handle.span.unwrap().slice(text), Some(text));
     assert_eq!(one("9\u{200b}1\u{200b}2-555-01\u{2060}00").value, "9125550100");
-    assert_eq!(one("an\u{200b}na@gma\u{200d}il.com").value, "anna@gmail.com");
-    for finding in find("signal.me/#p/1048575-\u{200b}-x t.me/anna＿k ａｎｎａ@gmail.com") {
+    assert_eq!(
+        one("sample\u{200b}user@gma\u{200d}il.com").value,
+        "sampleuser@gmail.com"
+    );
+    for finding in find("signal.me/#p/1048575-\u{200b}-x t.me/anna＿k ｓａｍｐｌｅｕｓｅｒ@gmail.com") {
         assert!(finding.value.is_ascii(), "{finding:?}");
     }
 }
