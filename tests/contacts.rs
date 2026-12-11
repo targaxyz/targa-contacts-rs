@@ -246,7 +246,11 @@ fn messengers() {
         ("912 555 0100 is my whatsapp", "whatsapp 9125550100", Confidence::High),
         ("@anna_92_demo on telegram", "telegram anna_92_demo", Confidence::High),
         ("line id: mint.tea", "line mint.tea", Confidence::High),
-        ("mi insta es @caro.dibuja.demo", "instagram caro.dibuja.demo", Confidence::High),
+        (
+            "mi insta es @caro.dibuja.demo",
+            "instagram caro.dibuja.demo",
+            Confidence::High,
+        ),
         (
             "me chama no zap 20 98765-0126",
             "whatsapp 20987650126",
@@ -282,7 +286,10 @@ fn app_links() {
         ("tg://resolve?domain=anna_k_demo", "telegram anna_k_demo"),
         ("signal.me/#p/+19125550149", "signal +19125550149"),
         ("line.me/ti/p/~anna99_demo", "line anna99_demo"),
-        ("https://www.instagram.com/olive_and_ink_demo/", "instagram olive_and_ink_demo"),
+        (
+            "https://www.instagram.com/olive_and_ink_demo/",
+            "instagram olive_and_ink_demo",
+        ),
         ("snapchat.com/add/anna.b.demo", "snapchat anna.b.demo"),
         ("kik.me/anna99_demo", "kik anna99_demo"),
     ] {
@@ -314,7 +321,10 @@ fn one_finding_for_app_and_number() {
 #[test]
 fn bare_handles() {
     let lead = one("find me @harbor_lights_demo");
-    assert_eq!((lead.label.as_str(), lead.value.as_str()), ("handle", "harbor_lights_demo"));
+    assert_eq!(
+        (lead.label.as_str(), lead.value.as_str()),
+        ("handle", "harbor_lights_demo")
+    );
     assert_eq!(lead.confidence, Confidence::Medium);
     assert_eq!(codes(&lead), ["at_handle", "invitation_phrase"]);
     assert_eq!(one("thanks @anna for the help").confidence, Confidence::Low);
@@ -561,7 +571,8 @@ fn invisible_characters_do_not_hide_or_leak() {
         one("sample\u{200b}user@gma\u{200d}il.com").value,
         "sampleuser@gmail.com"
     );
-    for finding in find("signal.me/#p/1048575-\u{200b}-x t.me/anna＿k＿demo ｓａｍｐｌｅｕｓｅｒ@gmail.com") {
+    for finding in find("signal.me/#p/1048575-\u{200b}-x t.me/anna＿k＿demo ｓａｍｐｌｅｕｓｅｒ@gmail.com")
+    {
         assert!(finding.value.is_ascii(), "{finding:?}");
     }
 }
