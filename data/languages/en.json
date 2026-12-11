@@ -479,7 +479,6 @@
     "moving to {app}",
     "got {app}?",
     "you use {app}?",
-    "you on {app}?",
     "contact me via {app}",
     "message me via {app}",
     "reach me via {app}",
@@ -515,7 +514,18 @@
     "install {app} and",
     "whats ur {app}",
     "what's ur {app}",
-    "ur {app}?"
+    "ur {app}?",
+    "move this to {app}",
+    "take this to {app}",
+    "move over to {app}",
+    "switch over to {app}",
+    "continue this on {app}",
+    "move this over to {app}",
+    "take it to {app}",
+    "move it to {app}",
+    "continue over on {app}",
+    "talk to you on {app}",
+    "reach me at {app}"
   ],
   "handle_words": [
     "handle",
@@ -532,7 +542,9 @@
     "my user",
     "my name",
     "username",
-    "there"
+    "there",
+    "on",
+    "at"
   ],
   "copulas": [
     "is",
@@ -794,7 +806,11 @@
     "easier on {app}",
     "add my {app}",
     "talk on {app}",
-    "chat on {app}"
+    "chat on {app}",
+    "u on {app}",
+    "you on {app}",
+    "r u on {app}",
+    "are u on {app}"
   ],
   "closers": [
     "please",

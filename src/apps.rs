@@ -235,6 +235,11 @@ impl<'s, 'a> Reader<'s, 'a> {
                 }
             }
         }
+        if value.is_none() && (invitation.is_some() || class == Class::Name) {
+            // "better on signal, more private, my number +34 677 555 090".
+            value = self.nearby(to);
+            joined |= value.is_some();
+        }
         let common = class == Class::CommonWord;
         if soft && (value.is_none() || !self.marked(to)) && self.goes_on(to) {
             // "do you have whatsapp installed", "telegram me gusta": the
@@ -286,6 +291,59 @@ impl<'s, 'a> Reader<'s, 'a> {
             reasons,
             rank: 3,
         })
+    }
+
+    /// A number, an @handle or "id: name" within ten tokens after an app
+    /// name, on the same line and before any other app name.
+    fn nearby(&self, to: usize) -> Option<Value<'s>> {
+        let scan = self.scan;
+        let (tokens, rules) = (&scan.tokens, scan.rules);
+        for at in to..(to + 10).min(tokens.len()) {
+            let token = &tokens[at];
+            if token.newline
+                || rules
+                    .find(tokens, at, |w| matches!(w, What::Alias { .. }).then_some(()))
+                    .is_some()
+            {
+                return None;
+            }
+            if let Some(value) = self.phone(self.run_from.get(&at)).filter(|v| v.solid) {
+                return Some(Value { far: true, ..value });
+            }
+            let free = at == 0 || token.space || tokens[at - 1].kind == Kind::Punct;
+            if token.is('@') && free && scan.glued(at + 1) {
+                let (handle, end) = scan.handle(at + 1)?;
+                let text = handle.to_owned();
+                return Some(Value {
+                    text,
+                    reasons: &[],
+                    from: at,
+                    to: end,
+                    kind: ValueKind::AtHandle,
+                    solid: true,
+                    far: true,
+                });
+            }
+            if let Some(len) = rules.is(tokens, at, &What::HandleWord) {
+                // Only "id: name" and "id = name"; "the app is dead" has no handle.
+                if tokens.get(at + len).is_some_and(|t| t.is_any(":=")) {
+                    let copula = 1;
+                    let (handle, end) = scan.handle(at + len + copula)?;
+                    let text = handle.to_owned();
+                    let kind = ValueKind::Handle;
+                    return (handle.len() >= 3).then_some(Value {
+                        text,
+                        reasons: &[],
+                        from: at,
+                        to: end,
+                        kind,
+                        solid: true,
+                        far: true,
+                    });
+                }
+            }
+        }
+        None
     }
 
     /// True when the sentence goes on after token `to` with a word that is

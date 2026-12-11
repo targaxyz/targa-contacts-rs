@@ -74,10 +74,12 @@ impl Reader<'_, '_> {
             } else if let Some(len) = rules.is(tokens, unit, &What::Connector) {
                 unit += len;
             }
-            if let Some((digits, next)) = self.plain_word(unit) {
-                if digits.len() == 1 && digits != "0" {
-                    return Some((format!("{tens}{digits}"), next, false));
-                }
+            let found = rules.find(tokens, unit, |w| match w {
+                What::Digit { digits, .. } if digits.len() == 1 && digits != "0" => Some(digits),
+                _ => None,
+            });
+            if let Some((digits, len)) = found {
+                return Some((format!("{tens}{digits}"), unit + len, false));
             }
             return Some((format!("{tens}0"), after, false));
         }
@@ -115,8 +117,13 @@ impl Reader<'_, '_> {
             Kind::Punct => None,
             Kind::Digits => {
                 // "abc123", "4k", "2nd": part of a word, not a number.
-                let before = at > 0 && !token.space && tokens[at - 1].kind == Kind::Word;
-                let after = tokens.get(at + 1).is_some_and(|t| !t.space && t.kind == Kind::Word);
+                // "six4six" is fine: the word is itself a number.
+                let before = at > 0
+                    && !token.space
+                    && tokens[at - 1].kind == Kind::Word
+                    && self.plain_word(at - 1).map_or(true, |(_, next)| next != at);
+                let after = tokens.get(at + 1).is_some_and(|t| !t.space && t.kind == Kind::Word)
+                    && self.plain_word(at + 1).is_none();
                 (!before && !after).then(|| (token.text.clone(), false, false, at + 1, token.flags))
             }
             Kind::Word | Kind::Han => {
@@ -200,7 +207,7 @@ impl Reader<'_, '_> {
         let mut cursor = at;
         if tokens[at].is('+') {
             // "+1", not "1+1" and not "C++".
-            let math = at > 0 && !tokens[at].space && tokens[at - 1].kind != Kind::Punct;
+            let math = at > 0 && !tokens[at].space && matches!(tokens[at - 1].kind, Kind::Digits | Kind::Word);
             if math || !self.scan.glued(at + 1) {
                 return (None, at + 1);
             }
@@ -249,12 +256,13 @@ impl Reader<'_, '_> {
             let Some((following, following_flags)) = self.group(ahead) else {
                 break;
             };
-            // "1,234" and "912 555 0100, 912 555 0101": a comma, or a full stop
-            // with a space, between two numbers of several digits ends the run.
+            // "call after 6, (212) 555-0187" and "912 555 0100. 2024 was...": a
+            // comma or a full stop followed by a space ends the run, unless
+            // words or single digits are being listed.
             let last = &atoms[atoms.len() - 1];
-            let long = |a: &Atom| !a.word && a.digits.len() > 1;
-            let breaks = gap & COMMA != 0 || (gap & DOT != 0 && gap & SPACE != 0);
-            if breaks && long(last) && long(&following) {
+            let single = |a: &Atom| !a.word && a.digits.len() == 1;
+            let breaks = gap & SPACE != 0 && gap & (COMMA | DOT) != 0;
+            if breaks && !(last.word || following.word || (single(last) && single(&following))) {
                 break;
             }
             gaps.push(gap);
@@ -485,9 +493,11 @@ fn plain(atoms: &[Atom], gaps: &[u8], digits: &str, plus: bool) -> Option<Level>
     let len = |i: usize| atoms[i].digits.len();
     let all_gaps = |bits: u8| !gaps.is_empty() && gaps.iter().all(|&g| g == bits);
     let year_at = |i: usize| is_year(&atoms[i].digits);
-    // Numbers in a list: "40.4168, -3.7038".
+    // Commas: "702,555,0138" can be a number written to dodge a filter;
+    // "1,234,567" and any looser list is not.
     if gaps.iter().any(|g| g & COMMA != 0) {
-        return None;
+        let grouped = (1..k).all(|i| len(i) == 3);
+        return (all_gaps(COMMA) && !grouped && (10..=12).contains(&n) && !plus).then_some(2);
     }
     // A decimal: "40.7128".
     if k == 2 && gaps[0] == DOT {
@@ -526,11 +536,9 @@ fn plain(atoms: &[Atom], gaps: &[u8], digits: &str, plus: bool) -> Option<Level>
     }
     // Thousands separators: "1.234.567", "12 345 678".
     let thousands = k >= 3 && (1..k).all(|i| len(i) == 3) && len(0) <= 3 && !digits.starts_with('0');
-    if thousands && all_gaps(DOT) {
-        return None;
-    }
-    if thousands && all_gaps(SPACE) {
-        return if len(0) == 3 { Some(1) } else { None };
+    if thousands && (all_gaps(DOT) || all_gaps(SPACE)) {
+        // "600 555 027" may be a Spanish number; "1 234 567" is a quantity.
+        return if len(0) == 3 && k == 3 { Some(1) } else { None };
     }
     if atoms.iter().any(|a| a.paren) {
         return Some(if n >= 10 { 3 } else { 2 });

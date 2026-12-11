@@ -285,6 +285,7 @@ fn detail(code: &str) -> &'static str {
         "plain_email" => "An email address written plainly.",
         "spelled_out_email" => "The @ or a dot is written as a word or in brackets.",
         "spaced_email" => "The @ or a dot is set apart with spaces.",
+        "spaced_letters" => "The letters are spaced out one by one.",
         "at_handle" => "A handle that starts with @.",
         _ => "",
     }

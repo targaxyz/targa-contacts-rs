@@ -63,11 +63,8 @@
   "not_phone_after": [
     "km",
     "kg",
-    "g",
     "mg",
     "ml",
-    "l",
-    "m",
     "cm",
     "mm",
     "px",
@@ -80,8 +77,6 @@
     "mhz",
     "kw",
     "kwh",
-    "w",
-    "v",
     "usd",
     "eur",
     "gbp",
@@ -92,7 +87,6 @@
     "mxn",
     "btc",
     "eth",
-    "usdt",
-    "k"
+    "usdt"
   ]
 }

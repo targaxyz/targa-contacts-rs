@@ -79,7 +79,9 @@ impl Reader<'_, '_> {
         for len in 1..=4.min(end) {
             let at = end - len;
             if let Some((mark, found)) = self.mark(at, '.') {
-                if found == len && mark != Mark::Plain {
+                // "sorry. nora" is the end of a sentence, not a spelled dot.
+                let stop = tokens[at].is('.') && !tokens[at].space;
+                if found == len && mark != Mark::Plain && !stop {
                     return Some(('.', at));
                 }
             }
@@ -118,12 +120,51 @@ impl Reader<'_, '_> {
         first_good
     }
 
-    /// The name before the mark at token `at`: its text and first token.
-    fn local(&self, at: usize, mark: Mark) -> Option<(String, usize)> {
+    /// True for a token that is one ASCII letter or digit.
+    fn single(&self, at: usize) -> bool {
+        self.scan
+            .tokens
+            .get(at)
+            .is_some_and(|t| matches!(t.kind, Kind::Word | Kind::Digits) && t.end - t.start == 1 && t.text.is_ascii())
+    }
+
+    /// Letters spaced out one by one that end just before token `end`:
+    /// "h a n n a h". Gives the first token when there are three or more.
+    fn letters_before(&self, end: usize) -> Option<usize> {
+        let tokens = &self.scan.tokens;
+        let mut from = end;
+        while from > 0 && end - from < 40 && self.single(from - 1) && (from == end || tokens[from].space) {
+            from -= 1;
+        }
+        (end - from >= 3).then_some(from)
+    }
+
+    /// Letters spaced out one by one from token `at` on, as one word, with
+    /// the token after them.
+    fn letters_from(&self, at: usize) -> Option<(String, usize)> {
+        let tokens = &self.scan.tokens;
+        let mut to = at;
+        let mut word = String::new();
+        while to - at < 40 && self.single(to) && (to == at || tokens[to].space) {
+            word.push_str(&tokens[to].text);
+            to += 1;
+        }
+        (to - at >= 2).then_some((word, to))
+    }
+
+    /// The name before the mark at token `at`: its text, its first token and
+    /// whether its letters were spaced out.
+    fn local(&self, at: usize, mark: Mark) -> Option<(String, usize, bool)> {
         let scan = self.scan;
         let tokens = &scan.tokens;
         if at == 0 || (mark == Mark::Plain && tokens[at].space) {
             return None;
+        }
+        if mark != Mark::Plain {
+            if let Some(from) = self.letters_before(at) {
+                let local: String = tokens[from..at].iter().map(|t| t.text.as_str()).collect();
+                return Some((local, from, true));
+            }
         }
         let mut from = self.piece_before(at)?;
         let mut local = scan.text[tokens[from].start..tokens[at - 1].end].to_ascii_lowercase();
@@ -139,7 +180,7 @@ impl Reader<'_, '_> {
         }
         // "I'm at risk": the "m" is the end of another word.
         let cut = from > 0 && !tokens[from].space && tokens[from - 1].is_any("'\u{2019}");
-        (local.len() <= 64 && !cut).then_some((local, from))
+        (local.len() <= 64 && !cut).then_some((local, from, false))
     }
 
     /// The domain after token `at`: labels, how each dot was written, and the
@@ -152,6 +193,17 @@ impl Reader<'_, '_> {
         let mut tight = first_tight;
         while labels.len() < 5 {
             let from = at;
+            if !tight {
+                if let Some((label, to)) = self.letters_from(at) {
+                    labels.push((label, mark, to));
+                    at = to;
+                    let Some((next, len)) = self.mark(at, '.') else { break };
+                    mark = next;
+                    tight = next == Mark::Plain;
+                    at += len;
+                    continue;
+                }
+            }
             while let Some(token) = tokens.get(at) {
                 let inside = at > from;
                 if (token.space && (inside || tight)) || at - from >= 12 {
@@ -190,8 +242,18 @@ impl Reader<'_, '_> {
         let rules = scan.rules;
         let tokens = &scan.tokens;
         let (at_mark, at_len) = self.mark(at, '@')?;
-        let (local, from) = self.local(at, at_mark)?;
+        let (local, from, spaced_letters) = self.local(at, at_mark)?;
         let labels = self.domain(at + at_len, at_mark == Mark::Plain);
+        // "look up @quiet.harbor": an @ glued to what follows starts a
+        // handle, unless a mail provider follows.
+        let tag = tokens[at].is('@') && tokens[at].space && scan.glued(at + 1);
+        if tag
+            && !labels
+                .first()
+                .is_some_and(|(label, _, _)| rules.providers.contains(label))
+        {
+            return None;
+        }
         // The longest domain that ends in a top-level domain.
         let weak_at = at_mark == Mark::Weak;
         let mut cut = None;
@@ -246,6 +308,9 @@ impl Reader<'_, '_> {
             }
             3
         };
+        if spaced_letters {
+            reasons.push("spaced_letters");
+        }
         Some(Candidate {
             label: "email".to_owned(),
             value: format!("{local}@{}", domain.join(".")),

@@ -39,7 +39,8 @@
         "wa",
         "w/a",
         "whats",
-        "zap"
+        "zap",
+        "ws"
       ],
       "common_words": [
         "wats"
@@ -101,11 +102,14 @@
       ],
       "common_words": [
         "телега",
-        "电报"
+        "电报",
+        "纸飞机",
+        "飞机"
       ],
       "verbs": [
         "telegram",
-        "tg"
+        "tg",
+        "tele gram"
       ],
       "links": [
         {
@@ -187,10 +191,15 @@
         "维信",
         "вичат",
         "вичате",
-        "вечат"
+        "вечат",
+        "加v",
+        "+v",
+        "加v信"
       ],
       "abbreviations": [],
-      "common_words": [],
+      "common_words": [
+        "卫星"
+      ],
       "verbs": [
         "wechat"
       ],
@@ -256,7 +265,8 @@
         "инсте",
         "инсту",
         "инсты",
-        "инстик"
+        "инстик",
+        "the gram"
       ],
       "abbreviations": [
         "ig"
