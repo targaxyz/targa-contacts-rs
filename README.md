@@ -167,7 +167,8 @@ say that nothing regressed, not how the crate does on new text. The second
 pair was written afterwards by someone who had not seen the rules: its first
 run found 83.3% of the contacts with no false alarm. The misses it showed
 were then fixed where a general rule could do it, which gives the figures in
-the table; expect something between the two on text of your own. `cargo
+the table, so the second pair is not held out any more either; expect
+something between the two on text of your own. `cargo
 test` fails if a false alarm appears or a catch rate drops.
 
 ## Limits
@@ -310,6 +311,8 @@ list of path words that are not handles (`instagram.com/p/…` is a post).
 "@" is a word), `spoken_tlds` (endings accepted after a spoken, bracketed or
 spaced dot; leave out endings that are ordinary words, such as "it" and
 "me") and `providers` (first labels of well-known mail hosts).
+
+The corpora are kept in [targa-testdata](https://github.com/targaxyz/targa-testdata), which holds the same files for every port of the tools; `tests/` carries a byte-for-byte copy.
 
 **The corpora** under `tests/` are JSON arrays. A positive line is
 `{"text", "lang", "trick", "expect": [{"label", "value"}]}`; an innocent line
