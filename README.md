@@ -21,7 +21,7 @@ quiet on those.
 ## Install
 
 ```sh
-cargo add targa-contacts --git https://github.com/targaxyz/targa-contacts-rs
+cargo add targa-contacts
 ```
 
 Rust 1.71 or later. No `unsafe`, one dependency. To serialize findings, turn
