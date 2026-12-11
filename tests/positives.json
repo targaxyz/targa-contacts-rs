@@ -64,7 +64,7 @@
   {"text": "contact me here: dummyclient(at)yahoo(dot)co(dot)uk", "lang": "en", "trick": "paren_at_dot", "expect": [{"label": "email", "value": "dummyclient@yahoo.co.uk"}]},
   {"text": "trial.tenant@outlook.com is my email, phone is 912 555 0141", "lang": "en", "trick": "two_items", "expect": [{"label": "email", "value": "trial.tenant@outlook.com"}, {"label": "phone", "value": "9125550141"}]},
   {"text": "demo dot guest88 at icloud dot com, send me the lease there", "lang": "en", "trick": "at_dot_words", "expect": [{"label": "email", "value": "demo.guest88@icloud.com"}]},
-  {"text": "forward it to k.owner[at]gmail[dot]com please", "lang": "en", "trick": "bracket_at_dot", "expect": [{"label": "email", "value": "k.owner@gmail.com"}]},
+  {"text": "forward it to mock.owner[at]gmail[dot]com please", "lang": "en", "trick": "bracket_at_dot", "expect": [{"label": "email", "value": "mock.owner@gmail.com"}]},
   {"text": "Email? sure: TEST.VIEWER@GMAIL.COM", "lang": "en", "trick": "uppercase", "expect": [{"label": "email", "value": "test.viewer@gmail.com"}]},
   {"text": "my addy is jo {at} fernhillstudio {dot} example {dot} net", "lang": "en", "trick": "brace_at_dot", "expect": [{"label": "email", "value": "jo@fernhillstudio.example.net"}]},
   {"text": "you can mail me on samplelister <at> yahoo <dot> com", "lang": "en", "trick": "angle_at_dot", "expect": [{"label": "email", "value": "samplelister@yahoo.com"}]},

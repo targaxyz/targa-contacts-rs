@@ -134,7 +134,7 @@ impl<'s, 'a> Reader<'s, 'a> {
     }
 
     /// The number or @handle before an app name that starts at token `at`:
-    /// "912 555 0100 is my whatsapp", "@anna_92 on telegram". Gives the value
+    /// "912 555 0100 is my whatsapp", "@anna_92_demo on telegram". Gives the value
     /// and whether joining words stood between.
     fn before(&self, mut at: usize) -> Option<(Value<'s>, bool)> {
         let scan = self.scan;
@@ -153,7 +153,7 @@ impl<'s, 'a> Reader<'s, 'a> {
             return Some((value, joined));
         }
         // Walk back over a handle to its "@", or to its start when joining
-        // words stand between: "anna_k on telegram".
+        // words stand between: "anna_k_demo on telegram".
         let mut from = at;
         while from > 0 && at - from < 40 {
             let token = &tokens[from - 1];
@@ -226,11 +226,11 @@ impl<'s, 'a> Reader<'s, 'a> {
         let invited = direct && !tokens[to - 1].is_any("?!");
         let mut joined = false;
         let mut value = self.after(to, invited, end);
-        // "anna_k on telegram, 912 555 0100 (whatsapp)": what stands right
+        // "anna_k_demo on telegram, 912 555 0100 (whatsapp)": what stands right
         // before the name is closer than what follows a comma.
         if value.as_ref().map_or(true, |v| v.far) {
             if let Some((found, with_words)) = self.before(from) {
-                // "5551234567 line": a common word needs joining words.
+                // "2025550123 line": a common word needs joining words.
                 if with_words || (value.is_none() && (class != Class::CommonWord || invited)) {
                     joined = true;
                     value = Some(found);
@@ -238,7 +238,7 @@ impl<'s, 'a> Reader<'s, 'a> {
             }
         }
         if value.is_none() && (invitation.is_some() || class == Class::Name) {
-            // "better on signal, more private, my number +34 677 555 090".
+            // "better on signal, more private, my number +34 757 555 090".
             value = self.nearby(to);
             joined |= value.is_some();
         }

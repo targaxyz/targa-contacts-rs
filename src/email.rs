@@ -168,7 +168,7 @@ impl Reader<'_, '_> {
         }
         let mut from = self.piece_before(at)?;
         let mut local = scan.written(from, at).to_ascii_lowercase();
-        // "tom dot baker", "ana guion bajo 92".
+        // "test dot buyer", "demo guion bajo 92".
         for _ in 0..3 {
             let Some((symbol, mark_at)) = self.mark_before(from) else {
                 break;
@@ -244,7 +244,7 @@ impl Reader<'_, '_> {
         let (at_mark, at_len) = self.mark(at, '@')?;
         let (local, from, spaced_letters) = self.local(at, at_mark)?;
         let labels = self.domain(at + at_len, at_mark == Mark::Plain);
-        // "look up @quiet.harbor": an @ glued to what follows starts a
+        // "look up @quiet.harbordemo": an @ glued to what follows starts a
         // handle, unless a mail provider follows.
         let tag = tokens[at].is('@') && tokens[at].space && scan.glued(at + 1);
         if tag

@@ -110,7 +110,7 @@ const PIECES: &[&str] = &[
     // Mixtures that keep several scanners busy at once.
     "nine 1 two 555 0100 ",
     "9 1 2 5 5 5 0 1 0 0 ",
-    "anna at gmail dot com ",
+    "sampleuser at gmail dot com ",
     "wa: +1 912 555 0100 ",
     "@a_b on telegram ",
     "912 555 0100 is my whatsapp ",

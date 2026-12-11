@@ -40,7 +40,7 @@ fn phones_in_digits() {
         ("+7 912 555-01-07", "+79125550107", Confidence::High),
         ("8 (912) 555-01-07", "89125550107", Confidence::High),
         ("154 0015 4000", "15400154000", Confidence::Medium),
-        ("06 12 34 56 18", "0612345618", Confidence::Medium),
+        ("06 39 98 56 18", "0639985618", Confidence::Medium),
         ("9125550100", "9125550100", Confidence::Low),
         ("call me 9125550100", "9125550100", Confidence::Medium),
         ("call me on 912 555 0100", "9125550100", Confidence::High),
@@ -157,8 +157,8 @@ fn emails() {
     for (text, value, code) in [
         ("sampleuser@gmail.com", "sampleuser@gmail.com", "plain_email"),
         (
-            "Anna.Smith+x@Mail.Example.co.uk.",
-            "anna.smith+x@mail.example.co.uk",
+            "Sample.User+x@Mail.Example.com.",
+            "sample.user+x@mail.example.com",
             "plain_email",
         ),
         (
@@ -190,8 +190,8 @@ fn emails() {
         ("sampleuser@gmail dot com", "sampleuser@gmail.com", "spelled_out_email"),
         ("sampleuser at gmail.com", "sampleuser@gmail.com", "spelled_out_email"),
         (
-            "tom dot baker at yahoo dot com",
-            "tom.baker@yahoo.com",
+            "test dot buyer at yahoo dot com",
+            "test.buyer@yahoo.com",
             "spelled_out_email",
         ),
         (
@@ -238,25 +238,25 @@ fn messengers() {
         ("加我微信", "wechat ", Confidence::Medium),
         ("snap: anna", "snapchat anna", Confidence::Medium),
         ("IG @name", "instagram name", Confidence::High),
-        ("kik me anna_92", "kik anna_92", Confidence::High),
+        ("kik me anna_92_demo", "kik anna_92_demo", Confidence::High),
         ("kik me anna", "kik anna", Confidence::Medium),
         ("v信 abc123", "wechat abc123", Confidence::High),
         ("威信abc123", "wechat abc123", Confidence::High),
         ("vx: momo9527，加一下", "wechat momo9527", Confidence::High),
         ("912 555 0100 is my whatsapp", "whatsapp 9125550100", Confidence::High),
-        ("@anna_92 on telegram", "telegram anna_92", Confidence::High),
+        ("@anna_92_demo on telegram", "telegram anna_92_demo", Confidence::High),
         ("line id: mint.tea", "line mint.tea", Confidence::High),
-        ("mi insta es @caro.dibuja", "instagram caro.dibuja", Confidence::High),
+        ("mi insta es @caro.dibuja.demo", "instagram caro.dibuja.demo", Confidence::High),
         (
             "me chama no zap 20 98765-0126",
             "whatsapp 20987650126",
             Confidence::High,
         ),
         ("напиши в вацап, пожалуйста", "whatsapp ", Confidence::Medium),
-        ("тг @roma_it", "telegram roma_it", Confidence::High),
+        ("тг @roma_it_demo", "telegram roma_it_demo", Confidence::High),
         (
-            "better on signal, more private, my number +34 677 555 090",
-            "signal +34677555090",
+            "better on signal, more private, my number +34 757 555 090",
+            "signal +34757555090",
             Confidence::High,
         ),
     ] {
@@ -277,14 +277,14 @@ fn app_links() {
             "https://api.whatsapp.com/send?phone=447700900567 tap",
             "whatsapp 447700900567",
         ),
-        ("t.me/anna_k", "telegram anna_k"),
-        ("https://telegram.me/anna_k", "telegram anna_k"),
-        ("tg://resolve?domain=anna_k", "telegram anna_k"),
+        ("t.me/anna_k_demo", "telegram anna_k_demo"),
+        ("https://telegram.me/anna_k_demo", "telegram anna_k_demo"),
+        ("tg://resolve?domain=anna_k_demo", "telegram anna_k_demo"),
         ("signal.me/#p/+19125550149", "signal +19125550149"),
-        ("line.me/ti/p/~anna99", "line anna99"),
-        ("https://www.instagram.com/olive_and_ink/", "instagram olive_and_ink"),
-        ("snapchat.com/add/anna.b", "snapchat anna.b"),
-        ("kik.me/anna99", "kik anna99"),
+        ("line.me/ti/p/~anna99_demo", "line anna99_demo"),
+        ("https://www.instagram.com/olive_and_ink_demo/", "instagram olive_and_ink_demo"),
+        ("snapchat.com/add/anna.b.demo", "snapchat anna.b.demo"),
+        ("kik.me/anna99_demo", "kik anna99_demo"),
     ] {
         let finding = one(text);
         assert_eq!(format!("{} {}", finding.label, finding.value), expected, "{text}");
@@ -293,19 +293,19 @@ fn app_links() {
     }
     // A post is not a contact, and a look-alike host is not the app.
     assert!(find("https://www.instagram.com/p/Cxyz123/ check this reel").is_empty());
-    assert!(found("nott.me/anna_k and evilwa.me/123").is_empty());
+    assert!(found("nott.me/anna_k_demo and evilwa.me/123").is_empty());
 }
 
 #[test]
 fn one_finding_for_app_and_number() {
     assert_eq!(found("whatsapp +44 7700 900123"), ["whatsapp +447700900123"]);
     assert_eq!(
-        found("anna_k on telegram, 912 555 0100 (whatsapp)"),
-        ["telegram anna_k", "whatsapp 9125550100"]
+        found("anna_k_demo on telegram, 912 555 0100 (whatsapp)"),
+        ["telegram anna_k_demo", "whatsapp 9125550100"]
     );
     assert_eq!(
-        found("email test.seller@gmail.com or snap livvy_h"),
-        ["email test.seller@gmail.com", "snapchat livvy_h"]
+        found("email test.seller@gmail.com or snap livvy_h_demo"),
+        ["email test.seller@gmail.com", "snapchat livvy_h_demo"]
     );
     // "line" here is a phone line.
     assert_eq!(found("hit my line 912 555 0133"), ["phone 9125550133"]);
@@ -313,12 +313,12 @@ fn one_finding_for_app_and_number() {
 
 #[test]
 fn bare_handles() {
-    let lead = one("find me @harbor_lights");
-    assert_eq!((lead.label.as_str(), lead.value.as_str()), ("handle", "harbor_lights"));
+    let lead = one("find me @harbor_lights_demo");
+    assert_eq!((lead.label.as_str(), lead.value.as_str()), ("handle", "harbor_lights_demo"));
     assert_eq!(lead.confidence, Confidence::Medium);
     assert_eq!(codes(&lead), ["at_handle", "invitation_phrase"]);
     assert_eq!(one("thanks @anna for the help").confidence, Confidence::Low);
-    assert_eq!(found("look up @quiet.harbor.co"), ["handle quiet.harbor.co"]);
+    assert_eq!(found("look up @quiet.harbordemo.co"), ["handle quiet.harbordemo.co"]);
 }
 
 #[test]
@@ -347,8 +347,8 @@ fn honest_numbers() {
         "binary 1011001110",
         "lottery numbers 04 11 23 31 38 07",
         "pages 12 14 16 18 20 22 24",
-        "weight 5551234567 kg",
-        "https://example.com/item/9125550100?ref=5551234567",
+        "weight 2025550123 kg",
+        "https://example.com/item/9125550100?ref=2025550123",
         "file_9125550100.jpg and user_9125550100 and #9125550100",
         "part no. 6ES7214-1AG40-0XB0",
         "uno dos tres cuatro cinco seis siete ocho",
@@ -401,10 +401,10 @@ fn spans_are_byte_ranges_into_the_original() {
             vec!["sampleuser (at) gmail (dot) com"],
         ),
         ("😀😀 加我微信 abc_123 吧 😀", vec!["加我微信 abc_123"]),
-        ("号码是1️⃣3️⃣8️⃣0️⃣0️⃣1️⃣3️⃣8️⃣0️⃣1️⃣0️⃣。", vec!["1️⃣3️⃣8️⃣0️⃣0️⃣1️⃣3️⃣8️⃣0️⃣1️⃣0️⃣"]),
+        ("号码是1️⃣5️⃣4️⃣0️⃣0️⃣1️⃣3️⃣8️⃣0️⃣1️⃣0️⃣。", vec!["1️⃣5️⃣4️⃣0️⃣0️⃣1️⃣3️⃣8️⃣0️⃣1️⃣0️⃣"]),
         (
-            "привет, тг @roma_it или почта demo.it@yandex.ru!",
-            vec!["тг @roma_it", "demo.it@yandex.ru"],
+            "привет, тг @roma_it_demo или почта demo.it@yandex.ru!",
+            vec!["тг @roma_it_demo", "demo.it@yandex.ru"],
         ),
         ("é wa.me/5520987650121 é", vec!["wa.me/5520987650121"]),
         ("“nine one two 555 0100” — ok", vec!["nine one two 555 0100"]),
@@ -421,7 +421,7 @@ fn spans_are_byte_ranges_into_the_original() {
 #[test]
 fn sorted_and_never_overlapping() {
     let text =
-        "wa: +1 912 555 0100, tg @anna_k, sampleuser@gmail.com, 9 1 2 5 5 5 0 1 0 1, t.me/anna_k @other 912-555-0102";
+        "wa: +1 912 555 0100, tg @anna_k_demo, sampleuser@gmail.com, 9 1 2 5 5 5 0 1 0 1, t.me/anna_k_demo @other 912-555-0102";
     let all = find(text);
     assert_eq!(all.len(), 7);
     for pair in all.windows(2) {
@@ -432,7 +432,7 @@ fn sorted_and_never_overlapping() {
 
 #[test]
 fn families_can_be_turned_off() {
-    let text = "wa: +1 912 555 0100, sampleuser@gmail.com, find me @anna_k, 912-555-0102";
+    let text = "wa: +1 912 555 0100, sampleuser@gmail.com, find me @anna_k_demo, 912-555-0102";
     let only =
         |options: Options| -> Vec<String> { find_with(text, &options).iter().map(|f| f.label.clone()).collect() };
     let none = Options {
@@ -552,16 +552,16 @@ fn labels_and_reasons_are_stable() {
 fn invisible_characters_do_not_hide_or_leak() {
     // Zero-width characters inside a number, a handle and an email are
     // skipped: the value is clean, the span covers what was written.
-    let text = "tg: @an\u{200b}na_k";
+    let text = "tg: @an\u{200b}na_k_demo";
     let handle = one(text);
-    assert_eq!(handle.value, "anna_k");
+    assert_eq!(handle.value, "anna_k_demo");
     assert_eq!(handle.span.unwrap().slice(text), Some(text));
     assert_eq!(one("9\u{200b}1\u{200b}2-555-01\u{2060}00").value, "9125550100");
     assert_eq!(
         one("sample\u{200b}user@gma\u{200d}il.com").value,
         "sampleuser@gmail.com"
     );
-    for finding in find("signal.me/#p/1048575-\u{200b}-x t.me/anna＿k ｓａｍｐｌｅｕｓｅｒ@gmail.com") {
+    for finding in find("signal.me/#p/1048575-\u{200b}-x t.me/anna＿k＿demo ｓａｍｐｌｅｕｓｅｒ@gmail.com") {
         assert!(finding.value.is_ascii(), "{finding:?}");
     }
 }

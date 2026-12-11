@@ -532,7 +532,7 @@ fn plain(atoms: &[Atom], gaps: &[u8], digits: &str, plus: bool) -> Option<Level>
     // Thousands separators: "1.234.567", "12 345 678".
     let thousands = k >= 3 && (1..k).all(|i| len(i) == 3) && len(0) <= 3 && !digits.starts_with('0');
     if thousands && (all_gaps(DOT) || all_gaps(SPACE)) {
-        // "600 555 027" may be a Spanish number; "1 234 567" is a quantity.
+        // "750 555 027" may be a Spanish number; "1 234 567" is a quantity.
         return if len(0) == 3 && k == 3 { Some(1) } else { None };
     }
     if atoms.iter().any(|a| a.paren) {
