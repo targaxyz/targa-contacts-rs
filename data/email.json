@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "comment": "Words used to recognise email addresses. 'tlds' are accepted after a written dot when the @ is the word 'at'. 'spoken_tlds' are accepted after a dot that is spoken, bracketed or spaced ('gmail dot com'); leave out endings that are ordinary words in a supported language (it, me, es, de, in, is, to, no). 'providers' are the first label of well-known mail hosts.",
+  "tlds": [
+    "com", "net", "org", "edu", "gov", "info", "biz", "io", "co", "me", "app", "dev", "xyz", "online", "site",
+    "club", "top", "shop", "store", "tech", "live", "pro", "email", "cloud", "ai", "tv", "cc",
+    "us", "uk", "ca", "au", "nz", "ie", "de", "fr", "es", "pt", "it", "nl", "be", "ch", "at", "se", "no", "dk",
+    "fi", "pl", "cz", "gr", "tr", "ru", "ua", "by", "kz", "su", "cn", "hk", "tw", "jp", "kr", "sg", "in", "id",
+    "my", "ph", "th", "vn", "br", "mx", "ar", "cl", "pe", "ve", "uy", "za", "ng", "ke", "eg", "il", "ae", "sa",
+    "eu", "рф"
+  ],
+  "spoken_tlds": [
+    "com", "net", "org", "edu", "gov", "info", "biz", "io", "co", "app", "dev", "xyz", "online", "club", "shop",
+    "uk", "ca", "au", "nz", "fr", "nl", "ch", "pl", "cz", "gr", "tr", "ru", "ua", "by", "kz", "cn", "hk", "tw",
+    "jp", "kr", "sg", "br", "mx", "ar", "cl", "pt", "es"
+  ],
+  "providers": [
+    "gmail", "googlemail", "yahoo", "ymail", "hotmail", "outlook", "live", "msn", "icloud", "aol", "proton",
+    "protonmail", "pm", "gmx", "zoho", "fastmail", "tutanota", "tuta", "mail", "yandex", "ya", "rambler", "bk",
+    "inbox", "list", "qq", "163", "126", "sina", "foxmail", "139", "uol", "bol", "terra", "ig"
+  ]
+}

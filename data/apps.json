@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "comment": "One entry per messenger app. 'names' mean the app and nothing else. 'abbreviations' are short codes for it. 'common_words' are names that are also ordinary words and need more evidence. 'verbs' lists the names (from the three lists) that are used as a verb: 'kik me'. 'links' are the fixed start of the app's own links; the handle or number follows, or sits in the query parameter 'param'; 'ignore' lists path words that are not handles.",
+  "apps": [
+    {
+      "label": "whatsapp",
+      "names": [
+        "whatsapp",
+        "whats app",
+        "whatsap",
+        "watsapp",
+        "watsap",
+        "whatapp",
+        "wassap",
+        "wasap",
+        "wasapp",
+        "guasap",
+        "wazap",
+        "whatsup app",
+        "zapzap",
+        "wpp",
+        "wsp",
+        "wapp",
+        "ватсап",
+        "ватсапе",
+        "ватсапу",
+        "вотсап",
+        "вотсапе",
+        "вацап",
+        "вацапе",
+        "вацапу",
+        "уотсап",
+        "ватсапп",
+        "вотсапп",
+        "воцап",
+        "воцапе"
+      ],
+      "abbreviations": [
+        "wa",
+        "w/a",
+        "whats",
+        "zap"
+      ],
+      "common_words": [
+        "wats"
+      ],
+      "verbs": [
+        "whatsapp",
+        "wa",
+        "wasap",
+        "ватсап"
+      ],
+      "links": [
+        {
+          "prefix": "wa.me/"
+        },
+        {
+          "prefix": "api.whatsapp.com/send",
+          "param": "phone"
+        },
+        {
+          "prefix": "whatsapp.com/send",
+          "param": "phone"
+        },
+        {
+          "prefix": "wa.me/message/"
+        },
+        {
+          "prefix": "chat.whatsapp.com/"
+        },
+        {
+          "prefix": "whatsapp://send",
+          "param": "phone"
+        }
+      ]
+    },
+    {
+      "label": "telegram",
+      "names": [
+        "telegram",
+        "telegramm",
+        "tele gram",
+        "tlgrm",
+        "телеграм",
+        "телеграме",
+        "телеграму",
+        "телеграмм",
+        "телеграмме",
+        "телегу",
+        "телеге",
+        "телеги",
+        "тг",
+        "тгшка",
+        "тележка",
+        "тележке",
+        "тележку"
+      ],
+      "abbreviations": [
+        "tg",
+        "tgm"
+      ],
+      "common_words": [
+        "телега",
+        "电报"
+      ],
+      "verbs": [
+        "telegram",
+        "tg"
+      ],
+      "links": [
+        {
+          "prefix": "t.me/",
+          "ignore": [
+            "s",
+            "share",
+            "addstickers",
+            "proxy",
+            "socks",
+            "iv"
+          ]
+        },
+        {
+          "prefix": "telegram.me/",
+          "ignore": [
+            "s",
+            "share",
+            "addstickers",
+            "proxy",
+            "socks"
+          ]
+        },
+        {
+          "prefix": "telegram.dog/"
+        },
+        {
+          "prefix": "tg://resolve",
+          "param": "domain"
+        }
+      ]
+    },
+    {
+      "label": "signal",
+      "names": [
+        "signal app",
+        "signal messenger",
+        "signal private messenger"
+      ],
+      "abbreviations": [],
+      "common_words": [
+        "signal",
+        "сигнал",
+        "сигнале"
+      ],
+      "verbs": [],
+      "links": [
+        {
+          "prefix": "signal.me/#p/"
+        },
+        {
+          "prefix": "signal.me/#eu/"
+        },
+        {
+          "prefix": "signal.me/#u/"
+        },
+        {
+          "prefix": "signal.group/#"
+        }
+      ]
+    },
+    {
+      "label": "wechat",
+      "names": [
+        "wechat",
+        "we chat",
+        "weixin",
+        "wei xin",
+        "微信",
+        "微信号",
+        "薇信",
+        "威信",
+        "v信",
+        "vx",
+        "wx",
+        "wxid",
+        "微 信",
+        "徽信",
+        "维信",
+        "вичат",
+        "вичате",
+        "вечат"
+      ],
+      "abbreviations": [],
+      "common_words": [],
+      "verbs": [
+        "wechat"
+      ],
+      "links": [
+        {
+          "prefix": "weixin://",
+          "ignore": [
+            "dl"
+          ]
+        },
+        {
+          "prefix": "u.wechat.com/"
+        },
+        {
+          "prefix": "weixin.qq.com/r/"
+        }
+      ]
+    },
+    {
+      "label": "line",
+      "names": [
+        "line app",
+        "line id",
+        "lineid",
+        "line messenger",
+        "ライン"
+      ],
+      "abbreviations": [],
+      "common_words": [
+        "line",
+        "лайн",
+        "лайне"
+      ],
+      "verbs": [],
+      "links": [
+        {
+          "prefix": "line.me/ti/p/"
+        },
+        {
+          "prefix": "line.me/r/ti/p/"
+        },
+        {
+          "prefix": "lin.ee/"
+        },
+        {
+          "prefix": "line://ti/p/"
+        }
+      ]
+    },
+    {
+      "label": "instagram",
+      "names": [
+        "instagram",
+        "insta",
+        "instagrm",
+        "insta gram",
+        "instgram",
+        "инстаграм",
+        "инстаграме",
+        "инстаграмм",
+        "инстаграмме",
+        "инста",
+        "инсте",
+        "инсту",
+        "инсты",
+        "инстик"
+      ],
+      "abbreviations": [
+        "ig"
+      ],
+      "common_words": [
+        "ins",
+        "gram"
+      ],
+      "verbs": [
+        "insta",
+        "ig"
+      ],
+      "links": [
+        {
+          "prefix": "instagram.com/",
+          "ignore": [
+            "p",
+            "reel",
+            "reels",
+            "explore",
+            "stories",
+            "accounts",
+            "about",
+            "tv",
+            "direct",
+            "legal",
+            "developer",
+            "tags"
+          ]
+        },
+        {
+          "prefix": "instagr.am/",
+          "ignore": [
+            "p",
+            "reel"
+          ]
+        },
+        {
+          "prefix": "ig.me/m/"
+        }
+      ]
+    },
+    {
+      "label": "snapchat",
+      "names": [
+        "snapchat",
+        "snap chat",
+        "снапчат",
+        "снэпчат",
+        "снепчат",
+        "снапчате",
+        "снэпчате",
+        "снап"
+      ],
+      "abbreviations": [
+        "sc"
+      ],
+      "common_words": [
+        "snap"
+      ],
+      "verbs": [
+        "snap",
+        "snapchat",
+        "sc"
+      ],
+      "links": [
+        {
+          "prefix": "snapchat.com/add/"
+        },
+        {
+          "prefix": "snapchat.com/t/"
+        },
+        {
+          "prefix": "snapchat.com/u/"
+        }
+      ]
+    },
+    {
+      "label": "kik",
+      "names": [
+        "kik",
+        "kik messenger",
+        "kik app"
+      ],
+      "abbreviations": [],
+      "common_words": [
+        "кик"
+      ],
+      "verbs": [
+        "kik"
+      ],
+      "links": [
+        {
+          "prefix": "kik.me/"
+        },
+        {
+          "prefix": "kik.com/u/"
+        }
+      ]
+    }
+  ]
+}
