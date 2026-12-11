@@ -89,6 +89,18 @@ struct Template {
     soft: bool,
 }
 
+/// An invitation phrase found around an app name.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Invitation {
+    /// Token range of the whole phrase.
+    pub(crate) from: usize,
+    pub(crate) to: usize,
+    /// Counts only at the end of a clause.
+    pub(crate) soft: bool,
+    /// The app name is the verb: "kik me".
+    pub(crate) verb: bool,
+}
+
 /// All rules, ready for matching.
 #[derive(Debug, Default)]
 pub(crate) struct Rules {
@@ -180,7 +192,7 @@ impl Rules {
         }
         for entries in rules.phrases.values_mut() {
             // Longest first, so the first match is the longest one.
-            entries.sort_by(|a, b| b.rest.len().cmp(&a.rest.len()));
+            entries.sort_by_key(|entry| std::cmp::Reverse(entry.rest.len()));
         }
         Ok(rules)
     }
@@ -411,16 +423,9 @@ impl Rules {
         self.phrases.contains_key(token.text.as_str())
     }
 
-    /// The invitation phrase around the app name at tokens `from..to`: the
-    /// token range of the whole phrase, and whether it is a soft one.
-    pub(crate) fn invitation(
-        &self,
-        tokens: &[Token],
-        from: usize,
-        to: usize,
-        verb: bool,
-    ) -> Option<(usize, usize, bool)> {
-        let mut best: Option<(usize, usize, bool)> = None;
+    /// The invitation phrase around the app name at tokens `from..to`.
+    pub(crate) fn invitation(&self, tokens: &[Token], from: usize, to: usize, verb: bool) -> Option<Invitation> {
+        let mut best: Option<Invitation> = None;
         let before = from
             .checked_sub(1)
             .and_then(|i| self.by_before.get(tokens[i].text.as_str()));
@@ -439,9 +444,14 @@ impl Rules {
             let same = |want: &[String], have: &[Token]| want.iter().zip(have).all(|(w, t)| *w == t.text);
             if same(&template.before, &tokens[start..from])
                 && same(&template.after, &tokens[to..end])
-                && best.map_or(true, |(s, e, _)| end - start > e - s)
+                && best.map_or(true, |b| end - start > b.to - b.from)
             {
-                best = Some((start, end, template.soft));
+                best = Some(Invitation {
+                    from: start,
+                    to: end,
+                    soft: template.soft,
+                    verb: template.verb,
+                });
             }
         }
         best

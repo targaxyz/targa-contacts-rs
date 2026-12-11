@@ -112,21 +112,29 @@ impl<'a> Scan<'a> {
         Near::Nothing
     }
 
+    /// The original text of tokens `from..to`, without the characters that
+    /// take no room (zero-width characters and the like).
+    pub(crate) fn written(&self, from: usize, to: usize) -> String {
+        let slice = &self.text[self.tokens[from].start..self.tokens[to - 1].end];
+        slice.chars().filter(|&c| !token::is_ignored(c)).collect()
+    }
+
     /// A run of handle characters that starts at token `at`, with nothing
     /// between its tokens: letters, digits, `_`, `.` and `-`, all ASCII, at
     /// most 32 characters, ending on a letter, digit or `_`. Gives the handle
     /// as written and the token after it.
-    pub(crate) fn handle(&self, at: usize) -> Option<(&'a str, usize)> {
-        let first = self.tokens.get(at)?;
+    pub(crate) fn handle(&self, at: usize) -> Option<(String, usize)> {
+        self.tokens.get(at)?;
         let mut end = at;
         let mut last_good = None;
         while let Some(token) = self.tokens.get(end) {
             if (end > at && token.space) || end - at >= 40 {
                 break;
             }
-            let part = &self.text[token.start..token.end];
             let good = match token.kind {
-                Kind::Word | Kind::Digits => part.is_ascii(),
+                // "＿" reads as "_" for matching but is not part of a handle.
+                _ if !token.ascii => false,
+                Kind::Word | Kind::Digits => true,
                 Kind::Punct if token.is('_') => true,
                 Kind::Punct => {
                     if !token.is_any(".-") || end == at {
@@ -144,7 +152,7 @@ impl<'a> Scan<'a> {
             last_good = Some(end);
         }
         let end = last_good?;
-        let handle = &self.text[first.start..self.tokens[end - 1].end];
+        let handle = self.written(at, end);
         (handle.len() <= 32).then_some((handle, end))
     }
 }

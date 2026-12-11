@@ -69,7 +69,7 @@ impl<'s, 'a> Reader<'s, 'a> {
         let mut crossed = false;
         let mut far = false;
         while at - start < 5 {
-            let Some(token) = tokens.get(at) else { return None };
+            let token = tokens.get(at)?;
             if token.newline {
                 return None;
             }
@@ -106,7 +106,7 @@ impl<'s, 'a> Reader<'s, 'a> {
         }
         let kind = if tagged {
             ValueKind::AtHandle
-        } else if handle_like(handle) {
+        } else if handle_like(&handle) {
             ValueKind::Handle
         } else {
             // A plain word. It is a handle when it was introduced ("is",
@@ -123,7 +123,7 @@ impl<'s, 'a> Reader<'s, 'a> {
             ValueKind::Word
         };
         Some(Value {
-            text: handle.to_owned(),
+            text: handle,
             reasons: &[],
             from: at,
             to,
@@ -164,7 +164,7 @@ impl<'s, 'a> Reader<'s, 'a> {
                 let (handle, to) = scan.handle(from)?;
                 let free = from < 2 || tokens[from - 1].space || tokens[from - 2].kind == Kind::Punct;
                 return (to == at && free).then(|| {
-                    let text = handle.to_owned();
+                    let text = handle;
                     (
                         Value {
                             text,
@@ -186,7 +186,7 @@ impl<'s, 'a> Reader<'s, 'a> {
                 let (handle, to) = scan.handle(first)?;
                 let free = first == 0 || tokens[first].space;
                 return (to == at && free && joined && first < at && handle.contains('_')).then(|| {
-                    let text = handle.to_owned();
+                    let text = handle;
                     (
                         Value {
                             text,
@@ -218,10 +218,12 @@ impl<'s, 'a> Reader<'s, 'a> {
             return None;
         }
         let mut invitation = scan.rules.invitation(tokens, at, end, verb);
-        let (mut from, mut to, soft) = invitation.unwrap_or((at, end, false));
-        // Only a plain request ("add me on ...") lets a plain last word be
-        // the handle, and not across a question mark.
-        let invited = invitation.is_some() && !soft && !tokens[to - 1].is_any("?!");
+        let (mut from, mut to) = invitation.map_or((at, end), |i| (i.from, i.to));
+        let soft = invitation.is_some_and(|i| i.soft);
+        // Only a plain request ("add me on ...", "kik me") lets a plain last
+        // word be the handle, and not across a question mark.
+        let direct = invitation.is_some_and(|i| !i.soft || i.verb);
+        let invited = direct && !tokens[to - 1].is_any("?!");
         let mut joined = false;
         let mut value = self.after(to, invited, end);
         // "anna_k on telegram, 912 555 0100 (whatsapp)": what stands right
@@ -241,7 +243,8 @@ impl<'s, 'a> Reader<'s, 'a> {
             joined |= value.is_some();
         }
         let common = class == Class::CommonWord;
-        if soft && (value.is_none() || !self.marked(to)) && self.goes_on(to) {
+        let after_all = value.as_ref().map_or(to, |v| v.to.max(to));
+        if soft && self.goes_on(after_all) && value.as_ref().map_or(true, |v| v.kind == ValueKind::Word) {
             // "do you have whatsapp installed", "telegram me gusta": the
             // words after make it another sentence.
             invitation = None;
@@ -313,7 +316,7 @@ impl<'s, 'a> Reader<'s, 'a> {
             let free = at == 0 || token.space || tokens[at - 1].kind == Kind::Punct;
             if token.is('@') && free && scan.glued(at + 1) {
                 let (handle, end) = scan.handle(at + 1)?;
-                let text = handle.to_owned();
+                let text = handle;
                 return Some(Value {
                     text,
                     reasons: &[],
@@ -329,9 +332,9 @@ impl<'s, 'a> Reader<'s, 'a> {
                 if tokens.get(at + len).is_some_and(|t| t.is_any(":=")) {
                     let copula = 1;
                     let (handle, end) = scan.handle(at + len + copula)?;
-                    let text = handle.to_owned();
+                    let text = handle;
                     let kind = ValueKind::Handle;
-                    return (handle.len() >= 3).then_some(Value {
+                    return (text.len() >= 3).then_some(Value {
                         text,
                         reasons: &[],
                         from: at,
@@ -413,7 +416,7 @@ impl<'s, 'a> Reader<'s, 'a> {
         let (handle, to) = scan
             .handle(value_at + usize::from(plus))
             .filter(|_| scan.glued(value_at + usize::from(plus)))?;
-        if ignore.iter().any(|word| word.eq_ignore_ascii_case(handle)) {
+        if ignore.iter().any(|word| word.eq_ignore_ascii_case(&handle)) {
             return None;
         }
         Some(Candidate {
@@ -450,7 +453,7 @@ impl<'s, 'a> Reader<'s, 'a> {
         }
         Some(Candidate {
             label: "handle".to_owned(),
-            value: handle.to_owned(),
+            value: handle,
             start: tokens[at].start,
             end: tokens[to - 1].end,
             level,

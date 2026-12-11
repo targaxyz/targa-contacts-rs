@@ -504,12 +504,7 @@ fn plain(atoms: &[Atom], gaps: &[u8], digits: &str, plus: bool) -> Option<Level>
         return None;
     }
     // An IP address.
-    if k == 4
-        && all_gaps(DOT)
-        && atoms
-            .iter()
-            .all(|a| a.digits.parse::<u32>().map_or(false, |v| v <= 255))
-    {
+    if k == 4 && all_gaps(DOT) && atoms.iter().all(|a| a.digits.parse::<u32>().is_ok_and(|v| v <= 255)) {
         return None;
     }
     // A fraction or a tyre size: "24/7", "205/55".

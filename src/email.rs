@@ -109,9 +109,9 @@ impl Reader<'_, '_> {
             if from < end && tokens[from].space {
                 break;
             }
-            let part = &self.scan.text[token.start..token.end];
             match token.kind {
-                Kind::Word | Kind::Digits if part.is_ascii() => first_good = Some(from - 1),
+                _ if !token.ascii => break,
+                Kind::Word | Kind::Digits => first_good = Some(from - 1),
                 Kind::Punct if token.is_any("._+-") && from < end => {}
                 _ => break,
             }
@@ -125,7 +125,7 @@ impl Reader<'_, '_> {
         self.scan
             .tokens
             .get(at)
-            .is_some_and(|t| matches!(t.kind, Kind::Word | Kind::Digits) && t.end - t.start == 1 && t.text.is_ascii())
+            .is_some_and(|t| matches!(t.kind, Kind::Word | Kind::Digits) && t.text.len() == 1 && t.ascii)
     }
 
     /// Letters spaced out one by one that end just before token `end`:
@@ -167,14 +167,14 @@ impl Reader<'_, '_> {
             }
         }
         let mut from = self.piece_before(at)?;
-        let mut local = scan.text[tokens[from].start..tokens[at - 1].end].to_ascii_lowercase();
+        let mut local = scan.written(from, at).to_ascii_lowercase();
         // "tom dot baker", "ana guion bajo 92".
         for _ in 0..3 {
             let Some((symbol, mark_at)) = self.mark_before(from) else {
                 break;
             };
             let Some(piece) = self.piece_before(mark_at) else { break };
-            let part = scan.text[tokens[piece].start..tokens[mark_at - 1].end].to_ascii_lowercase();
+            let part = scan.written(piece, mark_at).to_ascii_lowercase();
             local = format!("{part}{symbol}{local}");
             from = piece;
         }
@@ -209,11 +209,11 @@ impl Reader<'_, '_> {
                 if (token.space && (inside || tight)) || at - from >= 12 {
                     break;
                 }
-                let part = &scan.text[token.start..token.end];
-                let good = match token.kind {
-                    Kind::Word | Kind::Digits => part.is_ascii(),
-                    _ => inside && token.is('-'),
-                };
+                let good = token.ascii
+                    && match token.kind {
+                        Kind::Word | Kind::Digits => true,
+                        _ => inside && token.is('-'),
+                    };
                 if !good {
                     break;
                 }
@@ -226,7 +226,7 @@ impl Reader<'_, '_> {
             if at == from {
                 break;
             }
-            let label = scan.text[tokens[from].start..tokens[at - 1].end].to_ascii_lowercase();
+            let label = scan.written(from, at).to_ascii_lowercase();
             labels.push((label, mark, at));
             let Some((next, len)) = self.mark(at, '.') else { break };
             mark = next;

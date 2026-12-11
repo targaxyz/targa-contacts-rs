@@ -357,3 +357,49 @@ fn digits(text: &str) -> String {
         .filter_map(|c| token::digit(c).map(|(value, _)| (b'0' + value) as char))
         .collect()
 }
+
+/// Runs the examples in the README as tests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rule_files_load() {
+        let rules = Rules::load(FILES).expect("the rule files are valid");
+        assert_eq!(rules.labels.len(), 8);
+        assert!(FILES.iter().any(|(name, _)| *name == "languages/zh.json"));
+    }
+
+    #[test]
+    fn bad_rule_files_are_refused() {
+        let apps = r#"{"version": 1, "apps": [{"label": "x", "names": ["x"]}]}"#;
+        for (name, text) in [
+            ("apps.json", r#"{"version": 2, "apps": []}"#),
+            (
+                "apps.json",
+                r#"{"version": 1, "apps": [{"label": "phone", "names": ["x"]}]}"#,
+            ),
+            ("apps.json", r#"{"version": 1, "apps": [{"names": ["x"]}]}"#),
+            ("other.json", r#"{"version": 1}"#),
+            ("languages/xx.json", r#"{"version": 1, "digit": {"one": "1"}}"#),
+            ("languages/xx.json", r#"{"version": 1, "digits": {"one": "x"}}"#),
+            ("languages/xx.json", r#"{"version": 1, "tens": {"twenty": "20"}}"#),
+            ("languages/xx.json", r#"{"version": 1, "invitations": ["add me"]}"#),
+            ("languages/xx.json", r#"{"version": 1, "invitations": ["{app}"]}"#),
+            ("languages/xx.json", r#"{"version": 1, "phone_cues": [""]}"#),
+            ("languages/xx.json", r#"{"version": 1, "phone_cues": "call"}"#),
+            ("languages/xx.json", "{"),
+        ] {
+            assert!(
+                Rules::load(&[("apps.json", apps), (name, text)][usize::from(name == "apps.json")..]).is_err(),
+                "{text}"
+            );
+        }
+        assert!(Rules::load(&[]).is_err());
+        assert!(Rules::load(&[("apps.json", apps)]).is_ok());
+    }
+}

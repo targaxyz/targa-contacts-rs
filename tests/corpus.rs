@@ -95,10 +95,10 @@ fn positive_lines_are_caught() {
 /// then fixed where a general rule could do it.
 #[test]
 fn second_corpus() {
-    let (lines, alarms) = alarms("heldout_innocents.json");
+    let (lines, alarms) = alarms("innocents_2.json");
     assert!(lines >= 250, "the corpus must keep at least 250 lines");
     assert!(alarms.is_empty(), "false alarms:\n{}", alarms.join("\n"));
-    let (lines, rate) = catch_rate("heldout_positives.json");
+    let (lines, rate) = catch_rate("positives_2.json");
     assert!(lines >= 200, "the corpus must keep at least 200 lines");
     assert!(rate >= 94.0, "catch rate fell to {rate:.1}%");
 }

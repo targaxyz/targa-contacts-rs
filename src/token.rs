@@ -42,12 +42,15 @@ pub(crate) struct Token {
     pub(crate) newline: bool,
     /// Bit set of `UNICODE_DIGITS`, `KEYCAP` and `STYLED`.
     pub(crate) flags: u8,
+    /// Every character of it is ASCII in the original text; skipped
+    /// characters inside it do not count.
+    pub(crate) ascii: bool,
 }
 
 impl Token {
     /// True for a symbol token that is exactly this character.
     pub(crate) fn is(&self, c: char) -> bool {
-        self.kind == Kind::Punct && self.text.chars().next() == Some(c)
+        self.kind == Kind::Punct && self.text.starts_with(c)
     }
 
     /// True for a symbol token that is one of these characters.
@@ -111,7 +114,7 @@ fn is_han(c: char) -> bool {
 
 /// Characters that take no room and are skipped: zero-width characters, the
 /// soft hyphen, variation selectors and the keycap mark.
-fn is_ignored(c: char) -> bool {
+pub(crate) fn is_ignored(c: char) -> bool {
     matches!(c as u32, 0xad | 0x200b..=0x200f | 0x2060..=0x2064 | 0xfe00..=0xfe0f | 0xfeff | 0x20e3)
 }
 
@@ -153,7 +156,7 @@ pub(crate) fn tokenize(text: &str) -> Vec<Token> {
             continue;
         }
         let c = fold(raw);
-        let (kind, value, flags) = if let Some((value, flags)) = digit(c) {
+        let (kind, value, flags) = if let Some((value, flags)) = digit(raw) {
             (Kind::Digits, Some(value), flags)
         } else if is_han(c) {
             (Kind::Han, None, 0)
@@ -172,11 +175,13 @@ pub(crate) fn tokenize(text: &str) -> Vec<Token> {
                 space,
                 newline,
                 flags: 0,
+                ascii: true,
             });
         }
         if let Some(last) = tokens.last_mut() {
             last.end = end;
             last.flags |= flags;
+            last.ascii &= raw.is_ascii();
             match value {
                 Some(value) => last.text.push((b'0' + value) as char),
                 None if kind == Kind::Word => last.text.extend(c.to_lowercase()),
